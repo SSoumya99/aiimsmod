@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radiology Technician Exam Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .pulse-once {
+            animation: pulse 0.3s ease-out;
+        }
+        
+        .option-button {
+            transition: all 0.3s ease;
+        }
+        
+        .option-button:hover {
+            transform: translateX(8px);
+        }
+        
+        .correct-answer {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #059669;
+        }
+        
+        .incorrect-answer {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-color: #dc2626;
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app-wrapper" class="h-full w-full overflow-auto">
+   <div class="min-h-full" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"><!-- Welcome Screen -->
+    <div id="welcomeScreen" class="flex items-center justify-center min-h-full px-4 py-12">
+     <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-2xl w-full fade-in">
+      <div class="text-center">
+       <div class="text-6xl mb-6">
+        🏥
+       </div>
+       <h1 id="mainTitle" class="text-4xl font-bold mb-4" style="color: #667eea;">Radiology Technician Exam</h1>
+       <p id="subtitle" class="text-xl mb-8" style="color: #764ba2;">AIIMS Preparation Series</p>
+       <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl p-6 mb-8">
+        <h2 class="text-2xl font-semibold mb-4" style="color: #667eea;">📋 Quiz Details</h2>
+        <div class="space-y-3 text-left">
+         <p class="text-lg"><span class="font-semibold">📝 Total Questions:</span> 100</p>
+         <p class="text-lg"><span class="font-semibold">⏱️ Time:</span> Self-paced</p>
+         <p class="text-lg"><span class="font-semibold">✅ Passing Score:</span> 70%</p>
+         <p class="text-lg"><span class="font-semibold">📊 Format:</span> Multiple Choice</p>
+        </div>
+       </div><button onclick="startQuiz()" class="w-full text-white font-bold py-4 px-8 rounded-xl text-xl shadow-lg hover:shadow-xl transition-all duration-300 pulse-once" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"> Start Quiz 🚀 </button>
+      </div>
+     </div>
+    </div><!-- Quiz Screen -->
+    <div id="quizScreen" class="hidden px-4 py-8">
+     <div class="max-w-4xl mx-auto"><!-- Progress Bar -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 fade-in">
+       <div class="flex justify-between items-center mb-3"><span class="font-semibold text-lg" style="color: #667eea;">Progress</span> <span class="font-bold text-lg" style="color: #764ba2;"><span id="currentQ">1</span> / 100</span>
+       </div>
+       <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+        <div id="progressBar" class="progress-bar h-4 rounded-full" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 1%;"></div>
+       </div>
+      </div><!-- Question Card -->
+      <div class="bg-white rounded-2xl shadow-2xl p-8 mb-6 fade-in">
+       <div class="mb-6"><span class="inline-block px-4 py-2 rounded-full text-sm font-semibold mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;"> Question <span id="questionNum">1</span> </span>
+        <h2 id="questionText" class="text-2xl font-bold" style="color: #1f2937;">Question will appear here</h2>
+       </div>
+       <div id="optionsContainer" class="space-y-4"><!-- Options will be inserted here -->
+       </div>
+       <div id="feedback" class="hidden mt-6 p-4 rounded-xl"></div><button id="nextBtn" onclick="nextQuestion()" class="hidden mt-6 w-full text-white font-bold py-4 px-8 rounded-xl text-lg shadow-lg hover:shadow-xl transition-all duration-300" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"> Next Question → </button>
+      </div>
+     </div>
+    </div><!-- Results Screen -->
+    <div id="resultsScreen" class="hidden px-4 py-12">
+     <div class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-2xl p-8 fade-in">
+       <div class="text-center mb-8">
+        <div id="resultEmoji" class="text-8xl mb-6">
+         🎉
+        </div>
+        <h1 class="text-4xl font-bold mb-4" style="color: #667eea;">Quiz Complete!</h1>
+        <div class="text-6xl font-bold mb-6" style="color: #764ba2;">
+         <span id="finalScore">0</span>/100
+        </div>
+        <div class="text-2xl mb-8" style="color: #667eea;">
+         <span id="percentage">0</span>%
+        </div>
+       </div>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-green-50 rounded-2xl p-6 text-center">
+         <div class="text-4xl mb-2">
+          ✅
+         </div>
+         <div class="text-3xl font-bold text-green-600" id="correctCount">
+          0
+         </div>
+         <div class="text-gray-600 font-semibold">
+          Correct
+         </div>
+        </div>
+        <div class="bg-red-50 rounded-2xl p-6 text-center">
+         <div class="text-4xl mb-2">
+          ❌
+         </div>
+         <div class="text-3xl font-bold text-red-600" id="incorrectCount">
+          0
+         </div>
+         <div class="text-gray-600 font-semibold">
+          Incorrect
+         </div>
+        </div>
+        <div class="bg-purple-50 rounded-2xl p-6 text-center">
+         <div class="text-4xl mb-2">
+          📊
+         </div>
+         <div class="text-3xl font-bold" style="color: #764ba2;" id="resultStatus">
+          Pass
+         </div>
+         <div class="text-gray-600 font-semibold">
+          Status
+         </div>
+        </div>
+       </div><!-- Answer Key -->
+       <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl p-6 mb-8">
+        <h2 class="text-2xl font-bold mb-6 text-center" style="color: #667eea;">📝 Answer Key</h2>
+        <div id="answerKey" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"><!-- Answer key will be inserted here -->
+        </div>
+       </div><button onclick="restartQuiz()" class="w-full text-white font-bold py-4 px-8 rounded-xl text-xl shadow-lg hover:shadow-xl transition-all duration-300" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"> Retake Quiz 🔄 </button>
+      </div>
+     </div>
+    </div><!-- Footer -->
+    <div class="text-center py-8 px-4">
+     <p id="creatorText" class="text-white text-lg font-semibold drop-shadow-lg">Created by Soumya Prakash Sarangi, Radiographer, VIMSAR Burla</p>
+    </div>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            main_title: "Radiology Technician Exam",
+            subtitle: "AIIMS Preparation Series",
+            creator_text: "Created by Soumya Prakash Sarangi, Radiographer, VIMSAR Burla",
+            primary_color: "#667eea",
+            secondary_color: "#764ba2",
+            background_gradient_start: "#667eea",
+            background_gradient_end: "#764ba2",
+            text_color: "#1f2937"
+        };
+
+        const questions = [
+            { q: "What is the primary function of an X-ray tube?", options: ["Generate X-rays", "Detect X-rays", "Store X-rays", "Amplify X-rays"], answer: 0 },
+            { q: "Which part of the X-ray tube produces electrons?", options: ["Anode", "Cathode", "Rotor", "Filter"], answer: 1 },
+            { q: "What is the typical kVp range used in chest radiography?", options: ["40-60 kVp", "60-80 kVp", "80-120 kVp", "120-150 kVp"], answer: 2 },
+            { q: "What does ALARA stand for?", options: ["As Low As Reasonably Achievable", "Always Limited And Reduced Appropriately", "Approved Level And Radiation Amount", "Accurate Level Assessment Required Always"], answer: 0 },
+            { q: "Which material is commonly used as the anode target in an X-ray tube?", options: ["Copper", "Tungsten", "Aluminum", "Lead"], answer: 1 },
+            { q: "What is the purpose of filtration in an X-ray beam?", options: ["Increase beam intensity", "Remove low-energy photons", "Cool the tube", "Detect X-rays"], answer: 1 },
+            { q: "What is the recommended annual dose limit for radiation workers?", options: ["10 mSv", "20 mSv", "50 mSv", "100 mSv"], answer: 2 },
+            { q: "Which projection is used for visualizing the scaphoid bone?", options: ["AP projection", "Lateral projection", "PA with ulnar deviation", "Oblique projection"], answer: 2 },
+            { q: "What is the standard SID (Source to Image Distance) for chest radiography?", options: ["40 inches", "60 inches", "72 inches", "100 inches"], answer: 2 },
+            { q: "Which contrast media is used for barium studies?", options: ["Iodine", "Barium sulfate", "Gadolinium", "Air"], answer: 1 },
+            { q: "What is the heel effect in radiography?", options: ["Uneven intensity of X-ray beam", "Tube overheating", "Image distortion", "Scatter radiation"], answer: 0 },
+            { q: "Which imaging modality does not use ionizing radiation?", options: ["CT scan", "MRI", "Fluoroscopy", "Nuclear medicine"], answer: 1 },
+            { q: "What is the purpose of a grid in radiography?", options: ["Increase exposure", "Reduce scatter radiation", "Focus the beam", "Cool the tube"], answer: 1 },
+            { q: "What is the recommended position for lateral chest X-ray?", options: ["Left lateral", "Right lateral", "Either side", "Depends on pathology"], answer: 0 },
+            { q: "Which bone is the longest in the human body?", options: ["Tibia", "Humerus", "Femur", "Radius"], answer: 2 },
+            { q: "What is the unit of absorbed radiation dose?", options: ["Sievert", "Gray", "Roentgen", "Becquerel"], answer: 1 },
+            { q: "Which positioning line is used for skull radiography?", options: ["Orbitomeatal line", "Interpupillary line", "Infraorbitomeatal line", "Acanthomeatal line"], answer: 0 },
+            { q: "What is the typical mAs range for adult chest X-ray?", options: ["1-3 mAs", "3-6 mAs", "10-20 mAs", "30-50 mAs"], answer: 1 },
+            { q: "Which structure is best visualized in PA skull view?", options: ["Frontal sinuses", "Mandible", "Mastoid process", "Occipital bone"], answer: 0 },
+            { q: "What does kVp control in radiography?", options: ["Quantity of X-rays", "Quality of X-rays", "Time of exposure", "Distance"], answer: 1 },
+            { q: "What is the ideal OID (Object to Image Distance)?", options: ["As large as possible", "As small as possible", "50 cm", "100 cm"], answer: 1 },
+            { q: "Which view is best for detecting pneumothorax?", options: ["AP supine", "PA erect expiration", "Lateral", "Oblique"], answer: 1 },
+            { q: "What is the primary component of an image intensifier?", options: ["Photocathode", "Lead screen", "Crystal detector", "Grid"], answer: 0 },
+            { q: "What does mAs control in radiography?", options: ["Penetration", "Quantity of X-rays", "Quality of image", "Scatter"], answer: 1 },
+            { q: "Which positioning is used for demonstrating air-fluid levels?", options: ["Supine", "Prone", "Erect/horizontal beam", "Oblique"], answer: 2 },
+            { q: "What is the purpose of collimation?", options: ["Increase exposure", "Limit beam size", "Enhance contrast", "Cool the tube"], answer: 1 },
+            { q: "Which bone forms the prominence of the cheek?", options: ["Maxilla", "Zygomatic", "Mandible", "Nasal"], answer: 1 },
+            { q: "What is the standard kVp for lumbar spine radiography?", options: ["60-70 kVp", "80-90 kVp", "90-100 kVp", "100-120 kVp"], answer: 2 },
+            { q: "Which cranial nerve controls eye movement?", options: ["Optic nerve", "Oculomotor nerve", "Trigeminal nerve", "Facial nerve"], answer: 1 },
+            { q: "What is the purpose of automatic exposure control (AEC)?", options: ["Control kVp", "Control exposure time", "Control filtration", "Control collimation"], answer: 1 },
+            { q: "Which projection best demonstrates the intercondylar fossa of the femur?", options: ["AP projection", "Lateral projection", "Tunnel view", "Oblique"], answer: 2 },
+            { q: "What is the recommended focal spot size for extremity imaging?", options: ["Large focal spot", "Small focal spot", "Medium focal spot", "Any size"], answer: 1 },
+            { q: "Which imaging plane divides the body into front and back?", options: ["Sagittal", "Coronal", "Transverse", "Oblique"], answer: 1 },
+            { q: "What is the primary advantage of digital radiography?", options: ["Lower cost", "Better image manipulation", "No radiation", "Faster processing"], answer: 1 },
+            { q: "Which structure separates the thoracic cavity from the abdominal cavity?", options: ["Heart", "Diaphragm", "Sternum", "Ribs"], answer: 1 },
+            { q: "What is the standard tube angle for axial calcaneus view?", options: ["10 degrees", "25 degrees", "40 degrees", "60 degrees"], answer: 2 },
+            { q: "Which contrast media is contraindicated in patients with iodine allergy?", options: ["Barium sulfate", "Ionic iodinated contrast", "Air", "Water"], answer: 1 },
+            { q: "What is the purpose of a compensating filter?", options: ["Reduce scatter", "Equalize density", "Increase contrast", "Cool the tube"], answer: 1 },
+            { q: "Which view is taken to rule out fracture of the odontoid process?", options: ["AP cervical", "Lateral cervical", "Open mouth view", "Oblique"], answer: 2 },
+            { q: "What is the typical grid ratio used in radiography?", options: ["2:1", "5:1", "10:1 or 12:1", "20:1"], answer: 2 },
+            { q: "Which bone is part of the axial skeleton?", options: ["Femur", "Humerus", "Sternum", "Tibia"], answer: 2 },
+            { q: "What is the primary radiation protection principle?", options: ["Time, distance, shielding", "Speed, angle, filtration", "kVp, mAs, SID", "Collimation, filtration, compression"], answer: 0 },
+            { q: "Which position demonstrates the right kidney?", options: ["LPO", "RPO", "LAO", "RAO"], answer: 1 },
+            { q: "What is the recommended breathing technique for chest radiography?", options: ["Normal breathing", "Shallow breathing", "Full inspiration", "Full expiration"], answer: 2 },
+            { q: "Which structure is radiopaque on X-ray?", options: ["Air", "Fat", "Bone", "Muscle"], answer: 2 },
+            { q: "What is the purpose of lead apron?", options: ["Reduce primary radiation", "Reduce scatter radiation", "Improve image quality", "Cool the patient"], answer: 1 },
+            { q: "Which projection is used to demonstrate the zygomatic arch?", options: ["PA", "Lateral", "SMV (submentovertical)", "Waters"], answer: 2 },
+            { q: "What is the inverse square law in radiology?", options: ["Intensity inversely proportional to distance", "Intensity inversely proportional to square of distance", "Intensity proportional to distance", "Intensity proportional to square of distance"], answer: 1 },
+            { q: "Which imaging modality uses radioactive tracers?", options: ["CT", "MRI", "Nuclear medicine", "Ultrasound"], answer: 2 },
+            { q: "What is the standard position for AP pelvis radiography?", options: ["Legs extended", "Legs abducted", "Feet internally rotated", "Feet externally rotated"], answer: 2 },
+            { q: "Which contrast study is used to evaluate swallowing function?", options: ["Barium enema", "IVP", "Barium swallow", "Hysterosalpingography"], answer: 2 },
+            { q: "What is the purpose of gonadal shielding?", options: ["Improve image quality", "Protect reproductive organs", "Reduce exposure time", "Increase contrast"], answer: 1 },
+            { q: "Which view best demonstrates the carpal tunnel?", options: ["PA wrist", "Lateral wrist", "Carpal tunnel view", "Oblique wrist"], answer: 2 },
+            { q: "What is the typical exposure time for chest radiography?", options: ["Less than 0.05 seconds", "0.1-0.2 seconds", "0.5-1 second", "2-3 seconds"], answer: 0 },
+            { q: "Which structure is best visualized with ultrasound?", options: ["Bone", "Lung", "Soft tissue", "Bowel gas"], answer: 2 },
+            { q: "What is the purpose of a wedge filter?", options: ["Reduce scatter", "Compensate for tissue thickness", "Increase contrast", "Focus the beam"], answer: 1 },
+            { q: "Which projection demonstrates the acromion process?", options: ["AP shoulder", "Lateral shoulder", "Axial shoulder", "Scapular Y"], answer: 0 },
+            { q: "What is scattered radiation?", options: ["Primary beam", "Radiation deflected from its path", "Leakage radiation", "Remnant radiation"], answer: 1 },
+            { q: "Which anatomical structure is at the level of T4-T5?", options: ["Carina", "Heart", "Diaphragm", "Liver"], answer: 0 },
+            { q: "What is the recommended tube angle for AP axial clavicle?", options: ["0 degrees", "15-30 degrees cephalad", "15-30 degrees caudad", "45 degrees"], answer: 1 },
+            { q: "Which type of contrast media is water-soluble?", options: ["Barium sulfate", "Iodinated contrast", "Oil-based", "Air"], answer: 1 },
+            { q: "What is the purpose of radiographic markers?", options: ["Improve image quality", "Identify patient position", "Reduce exposure", "Increase contrast"], answer: 1 },
+            { q: "Which view is used to evaluate scoliosis?", options: ["AP spine erect", "Lateral spine", "Oblique spine", "Flexion-extension"], answer: 0 },
+            { q: "What is the unit of radiation exposure?", options: ["Gray", "Sievert", "Roentgen", "Becquerel"], answer: 2 },
+            { q: "Which bone articulates with the femur at the knee?", options: ["Fibula", "Tibia and patella", "Tibia only", "Patella only"], answer: 1 },
+            { q: "What is the purpose of a bowtie filter in CT?", options: ["Reduce scatter", "Shape the beam", "Cool the tube", "Detect X-rays"], answer: 1 },
+            { q: "Which projection demonstrates the coronoid process of the ulna?", options: ["AP elbow", "Lateral elbow", "Medial oblique", "Lateral oblique"], answer: 2 },
+            { q: "What is the recommended field size for radiography?", options: ["As large as possible", "Slightly larger than anatomy", "Exact anatomy size", "Full detector size"], answer: 1 },
+            { q: "Which imaging parameter affects image contrast most?", options: ["mAs", "kVp", "SID", "OID"], answer: 1 },
+            { q: "What is the stochastic effect of radiation?", options: ["Deterministic effect", "Random effect with no threshold", "Immediate effect", "Threshold effect"], answer: 1 },
+            { q: "Which position demonstrates the left kidney during IVP?", options: ["Supine", "RPO", "LPO", "Prone"], answer: 2 },
+            { q: "What is the purpose of compression in mammography?", options: ["Patient comfort", "Reduce motion", "Reduce tissue thickness", "All of the above"], answer: 3 },
+            { q: "Which cranial bone contains the sella turcica?", options: ["Frontal", "Sphenoid", "Temporal", "Occipital"], answer: 1 },
+            { q: "What is the ideal central ray angle for AP axial skull?", options: ["0 degrees", "15 degrees caudad", "30 degrees caudad", "45 degrees caudad"], answer: 1 },
+            { q: "Which imaging artifact is caused by patient motion?", options: ["Quantum mottle", "Blur", "Grid cutoff", "Aliasing"], answer: 1 },
+            { q: "What is the typical slice thickness in CT?", options: ["0.5-10 mm", "10-20 mm", "20-30 mm", "30-50 mm"], answer: 0 },
+            { q: "Which view best demonstrates the mastoid air cells?", options: ["PA skull", "Lateral skull", "Schuller view", "Waters view"], answer: 2 },
+            { q: "What is the purpose of a Potter-Bucky diaphragm?", options: ["Reduce scatter", "Focus the beam", "Cool the tube", "Detect radiation"], answer: 0 },
+            { q: "Which projection is used for transthoracic lateral shoulder?", options: ["AP", "True lateral", "Breathing technique lateral", "Axial"], answer: 2 },
+            { q: "What is the recommended position for detecting free air in the abdomen?", options: ["Supine", "Prone", "Left lateral decubitus", "Right lateral decubitus"], answer: 2 },
+            { q: "Which structure is best seen on lateral skull radiograph?", options: ["Frontal sinuses", "Sella turcica", "Zygomatic arch", "Mandible"], answer: 1 },
+            { q: "What is the effect of increasing SID?", options: ["Increase magnification", "Decrease magnification", "No effect", "Increase blur"], answer: 1 },
+            { q: "Which contrast media route is used for hysterosalpingography?", options: ["Oral", "IV", "Intrauterine", "Rectal"], answer: 2 },
+            { q: "What is the recommended kVp for pediatric chest X-ray?", options: ["40-60 kVp", "60-80 kVp", "80-100 kVp", "100-120 kVp"], answer: 1 },
+            { q: "Which bone forms the lateral wall of the orbit?", options: ["Frontal", "Maxilla", "Zygomatic", "Ethmoid"], answer: 2 },
+            { q: "What is the purpose of using high kVp technique?", options: ["Increase contrast", "Reduce contrast", "Increase detail", "Reduce exposure"], answer: 1 },
+            { q: "Which imaging parameter is adjusted in AEC systems?", options: ["kVp", "mAs", "SID", "Filtration"], answer: 1 },
+            { q: "What is the standard breathing instruction for abdominal radiography?", options: ["Deep inspiration", "Full expiration", "Suspended respiration", "Normal breathing"], answer: 1 },
+            { q: "Which view demonstrates the intercondylar eminence of the tibia?", options: ["AP knee", "Lateral knee", "Tunnel view", "Sunrise view"], answer: 2 },
+            { q: "What is the recommended angle for oblique cervical spine?", options: ["15 degrees", "25 degrees", "45 degrees", "60 degrees"], answer: 2 },
+            { q: "Which imaging modality has the highest spatial resolution?", options: ["CT", "MRI", "Radiography", "Ultrasound"], answer: 2 },
+            { q: "What is the purpose of using short exposure time?", options: ["Reduce motion blur", "Increase contrast", "Reduce scatter", "Improve resolution"], answer: 0 },
+            { q: "Which projection demonstrates the coronary sulcus of the heart?", options: ["PA chest", "Lateral chest", "LAO", "RAO"], answer: 3 },
+            { q: "What is the effect of grid cutoff?", options: ["Increased density", "Decreased density", "No effect", "Increased scatter"], answer: 1 },
+            { q: "Which bone is part of the appendicular skeleton?", options: ["Vertebrae", "Ribs", "Scapula", "Sternum"], answer: 2 },
+            { q: "What is the recommended position for PA hand radiography?", options: ["Palm up", "Palm down", "Lateral", "Oblique"], answer: 1 },
+            { q: "Which imaging technique uses magnetic fields?", options: ["CT", "X-ray", "MRI", "Fluoroscopy"], answer: 2 },
+            { q: "What is the purpose of beam restriction?", options: ["Increase exposure", "Reduce patient dose", "Improve tube life", "Enhance detail"], answer: 1 },
+            { q: "Which view is used for Judet view of acetabulum?", options: ["AP pelvis", "Lateral pelvis", "Oblique pelvis", "Axial pelvis"], answer: 2 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        async function onConfigChange(config) {
+            const mainTitle = document.getElementById('mainTitle');
+            const subtitle = document.getElementById('subtitle');
+            const creatorText = document.getElementById('creatorText');
+            
+            if (mainTitle) {
+                mainTitle.textContent = config.main_title || defaultConfig.main_title;
+            }
+            if (subtitle) {
+                subtitle.textContent = config.subtitle || defaultConfig.subtitle;
+            }
+            if (creatorText) {
+                creatorText.textContent = config.creator_text || defaultConfig.creator_text;
+            }
+        }
+
+        function startQuiz() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionNum').textContent = currentQuestion + 1;
+            document.getElementById('currentQ').textContent = currentQuestion + 1;
+            document.getElementById('questionText').textContent = q.q;
+            document.getElementById('progressBar').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-button w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-purple-400 transition-all duration-300 font-semibold text-lg';
+                button.innerHTML = `<span class="inline-block w-8 h-8 rounded-full text-white text-center leading-8 mr-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">${String.fromCharCode(65 + index)}</span>${option}`;
+                button.onclick = () => selectAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+        }
+
+        function selectAnswer(selected, button) {
+            const q = questions[currentQuestion];
+            const optionsContainer = document.getElementById('optionsContainer');
+            const buttons = optionsContainer.querySelectorAll('button');
+            
+            buttons.forEach(btn => btn.disabled = true);
+            
+            userAnswers[currentQuestion] = selected;
+            
+            if (selected === q.answer) {
+                score++;
+                button.classList.add('correct-answer');
+                button.classList.remove('border-gray-200');
+                showFeedback('✅ Correct! Well done!', 'bg-green-100 text-green-800');
+            } else {
+                button.classList.add('incorrect-answer');
+                button.classList.remove('border-gray-200');
+                buttons[q.answer].classList.add('correct-answer');
+                buttons[q.answer].classList.remove('border-gray-200');
+                showFeedback('❌ Incorrect. The correct answer is highlighted in green.', 'bg-red-100 text-red-800');
+            }
+            
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+
+        function showFeedback(message, className) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = 'mt-6 p-4 rounded-xl font-semibold ' + className;
+            feedback.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            const passed = percentage >= 70;
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('percentage').textContent = percentage;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('incorrectCount').textContent = questions.length - score;
+            document.getElementById('resultStatus').textContent = passed ? 'Pass ✅' : 'Fail ❌';
+            document.getElementById('resultEmoji').textContent = passed ? '🎉' : '📚';
+            
+            const answerKey = document.getElementById('answerKey');
+            answerKey.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const answerDiv = document.createElement('div');
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === q.answer;
+                
+                answerDiv.className = `p-3 rounded-lg text-center font-bold ${isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+                answerDiv.innerHTML = `
+                    <div class="text-sm mb-1">Q${index + 1}</div>
+                    <div class="text-lg">${String.fromCharCode(65 + q.answer)}</div>
+                `;
+                answerKey.appendChild(answerDiv);
+            });
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: defaultConfig,
+                onConfigChange: onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [],
+                    borderables: [],
+                    fontEditable: undefined,
+                    fontSizeable: undefined
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["main_title", config.main_title || defaultConfig.main_title],
+                    ["subtitle", config.subtitle || defaultConfig.subtitle],
+                    ["creator_text", config.creator_text || defaultConfig.creator_text]
+                ])
+            });
+        }
+
+        onConfigChange(defaultConfig);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ae6af6a178c257c',t:'MTc2NTgwOTUxMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+    
+  </body>
+  
+</html>
